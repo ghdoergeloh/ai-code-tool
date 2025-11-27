@@ -1,0 +1,20 @@
+{
+  "name": "ai-code-tool",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AI Code Tool - An efficient alternative to MCP",
+  "scripts": {
+    "build": "pnpm -r build",
+    "test": "pnpm --filter ai-code-tool-example test",
+    "clean": "pnpm -r exec rm -rf dist node_modules"
+  },
+  "keywords": [
+    "ai",
+    "code",
+    "tool",
+    "mcp-alternative"
+  ],
+  "author": "",
+  "license": "MIT",
+  "packageManager": "pnpm@9.14.2"
+}

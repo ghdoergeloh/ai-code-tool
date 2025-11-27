@@ -1,0 +1,6 @@
+packages:
+  - "packages/runtime"
+  - "packages/services/*"
+  - "packages/mcp-server"
+  - "example"
+
