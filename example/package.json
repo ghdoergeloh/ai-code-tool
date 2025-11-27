@@ -1,0 +1,22 @@
+{
+  "name": "ai-code-tool-example",
+  "version": "1.0.0",
+  "description": "Example integration of AI Code Tool",
+  "type": "module",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "dev": "tsc && node dist/index.js",
+    "test": "node dist/test.js"
+  },
+  "dependencies": {
+    "@ai-code-tool/runtime": "workspace:*",
+    "@ai-code-tool/echo": "workspace:*",
+    "@ai-code-tool/filesystem": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.2"
+  }
+}
