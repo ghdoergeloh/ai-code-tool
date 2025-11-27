@@ -187,6 +187,7 @@ const result = await runtime.handleToolCall("exec", {
 
 - [Concept](docs/concept.md) - Detailed concept and motivation
 - [Specification](docs/spec.md) - Technical specification
+- [Creating Services](docs/creating-services.md) - Developer guide for building services
 
 ## License
 
