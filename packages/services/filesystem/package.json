@@ -1,0 +1,28 @@
+{
+  "name": "@ai-code-tool/filesystem",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Filesystem service for AI Code Tool - file operations",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch"
+  },
+  "aiCodeTool": {
+    "keywords": ["filesystem", "files", "fs", "read", "write", "directory"],
+    "types": "./types/index.d.ts",
+    "main": "./dist/index.js"
+  },
+  "keywords": [
+    "ai-code-tool",
+    "service",
+    "filesystem"
+  ],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.2"
+  }
+}
