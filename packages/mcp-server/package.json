@@ -1,0 +1,26 @@
+{
+  "name": "@ai-code-tool/mcp-server",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "MCP Server for AI Code Tool - use with Cursor, Claude Desktop, etc.",
+  "main": "dist/index.js",
+  "bin": {
+    "ai-code-tool-mcp": "./dist/index.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "start": "node dist/index.js"
+  },
+  "dependencies": {
+    "@ai-code-tool/runtime": "workspace:*",
+    "@ai-code-tool/echo": "workspace:*",
+    "@ai-code-tool/filesystem": "workspace:*",
+    "@modelcontextprotocol/sdk": "^1.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.2"
+  }
+}
+
