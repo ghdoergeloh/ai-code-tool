@@ -1,0 +1,28 @@
+{
+  "name": "@ai-code-tool/runtime",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Runtime environment for AI Code Tool - secure JavaScript execution with service injection",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch"
+  },
+  "keywords": [
+    "ai",
+    "code",
+    "tool",
+    "sandbox",
+    "mcp-alternative"
+  ],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.2"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
