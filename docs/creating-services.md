@@ -40,13 +40,14 @@ cd packages/services/my-service
 
 **Key fields:**
 
-| Field        | Description                                           |
-| ------------ | ----------------------------------------------------- |
-| `main`       | Standard npm field - path to compiled JavaScript      |
-| `types`      | Standard npm field - path to TypeScript declarations  |
-| `aiCodeTool` | **Array of keywords** for service discovery           |
+| Field        | Description                                          |
+| ------------ | ---------------------------------------------------- |
+| `main`       | Standard npm field - path to compiled JavaScript     |
+| `types`      | Standard npm field - path to TypeScript declarations |
+| `aiCodeTool` | **Array of keywords** for service discovery          |
 
 The `aiCodeTool` field:
+
 - Identifies the package as an AI Code Tool service
 - Contains keywords used by `find_service` for discovery
 - Should include terms that describe what the service does
@@ -304,7 +305,9 @@ const weatherService = {
     }
 
     const response = await fetch(
-      `https://api.weather.com/current?q=${encodeURIComponent(location)}&key=${apiKey}`
+      `https://api.weather.com/current?q=${encodeURIComponent(
+        location
+      )}&key=${apiKey}`
     );
 
     if (!response.ok) {
@@ -326,7 +329,10 @@ const weatherService = {
    * @param days - Number of days (1-7, default: 3)
    * @returns Array of daily forecasts
    */
-  async getForecast(location: string, days: number = 3): Promise<WeatherData[]> {
+  async getForecast(
+    location: string,
+    days: number = 3
+  ): Promise<WeatherData[]> {
     // Implementation...
     return [];
   },
