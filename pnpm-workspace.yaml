@@ -3,4 +3,3 @@ packages:
   - "packages/services/*"
   - "packages/mcp-server"
   - "example"
-

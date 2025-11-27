@@ -2,15 +2,14 @@ import * as fs from "fs";
 import * as path from "path";
 import { createRequire } from "module";
 import { fileURLToPath } from "url";
-import type {
-  LoadedService,
-  ServicePackageConfig,
-  KeywordEntry,
-} from "./types.js";
+import type { LoadedService, KeywordEntry } from "./types.js";
 
 interface PackageJson {
   name: string;
-  aiCodeTool?: ServicePackageConfig;
+  main?: string;
+  types?: string;
+  /** AI Code Tool keywords - identifies this as a service */
+  aiCodeTool?: string[];
 }
 
 /**
@@ -44,24 +43,34 @@ export class ServiceLoader {
       fs.readFileSync(packageJsonPath, "utf-8")
     );
 
-    // Check for aiCodeTool config
-    if (!packageJson.aiCodeTool) {
+    // Check for aiCodeTool keywords (identifies this as a service)
+    if (!packageJson.aiCodeTool || !Array.isArray(packageJson.aiCodeTool)) {
       throw new Error(
-        `Package ${packageName} does not have aiCodeTool configuration`
+        `Package ${packageName} is not an AI Code Tool service (missing aiCodeTool keywords)`
       );
     }
 
-    const config = packageJson.aiCodeTool;
+    const keywords = packageJson.aiCodeTool;
+
+    // Use standard types field
+    if (!packageJson.types) {
+      throw new Error(`Package ${packageName} is missing "types" field`);
+    }
 
     // Read type definitions
-    const typesPath = path.join(packagePath, config.types);
+    const typesPath = path.join(packagePath, packageJson.types);
     if (!fs.existsSync(typesPath)) {
       throw new Error(`Types file not found: ${typesPath}`);
     }
     const typeDefinition = fs.readFileSync(typesPath, "utf-8");
 
+    // Use standard main field
+    if (!packageJson.main) {
+      throw new Error(`Package ${packageName} is missing "main" field`);
+    }
+
     // Load the module
-    const modulePath = path.join(packagePath, config.main);
+    const modulePath = path.join(packagePath, packageJson.main);
     if (!fs.existsSync(modulePath)) {
       throw new Error(`Module file not found: ${modulePath}`);
     }
@@ -77,7 +86,7 @@ export class ServiceLoader {
     const loadedService: LoadedService = {
       name: packageName,
       shortName,
-      keywords: config.keywords,
+      keywords,
       typeDefinition,
       modulePath,
       module: exportedModule,
@@ -87,7 +96,7 @@ export class ServiceLoader {
     this.services.set(packageName, loadedService);
 
     // Index keywords
-    for (const keyword of config.keywords) {
+    for (const keyword of keywords) {
       const lowerKeyword = keyword.toLowerCase();
       if (!this.keywordIndex.has(lowerKeyword)) {
         this.keywordIndex.set(lowerKeyword, new Set());

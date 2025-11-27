@@ -1,16 +1,4 @@
 /**
- * Configuration for a service package in package.json
- */
-export interface ServicePackageConfig {
-  /** Keywords for service discovery */
-  keywords: string[];
-  /** Path to TypeScript definition file */
-  types: string;
-  /** Path to JavaScript implementation */
-  main: string;
-}
-
-/**
  * Loaded service information
  */
 export interface LoadedService {
@@ -69,4 +57,3 @@ export interface KeywordEntry {
   count: number;
   serviceNames: string[];
 }
-

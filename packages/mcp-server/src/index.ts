@@ -84,7 +84,8 @@ Example:
             services: {
               type: "array",
               items: { type: "string" },
-              description: "Service names to inject (e.g., ['echo', 'filesystem'])",
+              description:
+                "Service names to inject (e.g., ['echo', 'filesystem'])",
             },
           },
           required: ["code", "services"],
@@ -108,7 +109,9 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
             text: result.services
               .map(
                 (s) =>
-                  `## ${s.name}\nKeywords: ${s.keywords.join(", ")}\n\n\`\`\`typescript\n${s.types}\n\`\`\``
+                  `## ${s.name}\nKeywords: ${s.keywords.join(
+                    ", "
+                  )}\n\n\`\`\`typescript\n${s.types}\n\`\`\``
               )
               .join("\n\n---\n\n"),
           },
@@ -153,7 +156,9 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
       content: [
         {
           type: "text" as const,
-          text: `Error: ${error instanceof Error ? error.message : String(error)}`,
+          text: `Error: ${
+            error instanceof Error ? error.message : String(error)
+          }`,
         },
       ],
       isError: true,
@@ -166,4 +171,3 @@ const transport = new StdioServerTransport();
 await server.connect(transport);
 
 console.error("AI Code Tool MCP Server running...");
-

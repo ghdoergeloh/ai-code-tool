@@ -8,31 +8,35 @@ AI Code Tool is a standard for efficient AI-to-service communication via code ex
 
 ## Service Package Structure
 
-A service is a standard npm package with additional metadata in `package.json`:
+A service is a standard npm package with an `aiCodeTool` field for keywords:
 
 ```json
 {
   "name": "@my-scope/my-service",
   "version": "1.0.0",
-  "aiCodeTool": {
-    "keywords": ["keyword1", "keyword2"],
-    "types": "./types/index.d.ts",
-    "main": "./dist/index.js"
-  }
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "aiCodeTool": ["keyword1", "keyword2", "keyword3"]
 }
 ```
 
-### aiCodeTool Field
+### Fields
 
-| Property   | Type       | Required | Description                                       |
-| ---------- | ---------- | -------- | ------------------------------------------------- |
-| `keywords` | `string[]` | Yes      | Keywords for service discovery via `find_service` |
-| `types`    | `string`   | Yes      | Path to TypeScript definition file (.d.ts)        |
-| `main`     | `string`   | Yes      | Path to JavaScript implementation                 |
+| Field        | Type       | Description                                          |
+| ------------ | ---------- | ---------------------------------------------------- |
+| `main`       | `string`   | Standard npm field - path to JavaScript entry point  |
+| `types`      | `string`   | Standard npm field - path to TypeScript declarations |
+| `aiCodeTool` | `string[]` | Keywords for service discovery (identifies service)  |
 
-### TypeScript Definition Format
+The `aiCodeTool` field serves two purposes:
+1. Identifies the package as an AI Code Tool service
+2. Provides keywords for `find_service` discovery
 
-The `.d.ts` file defines the service interface with JSDoc documentation:
+### TypeScript Declarations
+
+TypeScript declarations are generated from source with `declaration: true` in tsconfig.
+JSDoc comments in source are preserved and shown to AI models:
 
 ```typescript
 /**

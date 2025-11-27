@@ -9,11 +9,11 @@
     "build": "tsc",
     "dev": "tsc --watch"
   },
-  "aiCodeTool": {
-    "keywords": ["echo", "test", "debug"],
-    "types": "./types/index.d.ts",
-    "main": "./dist/index.js"
-  },
+  "aiCodeTool": [
+    "echo",
+    "test",
+    "debug"
+  ],
   "keywords": [
     "ai-code-tool",
     "service",

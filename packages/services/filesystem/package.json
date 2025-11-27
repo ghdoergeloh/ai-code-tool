@@ -9,11 +9,14 @@
     "build": "tsc",
     "dev": "tsc --watch"
   },
-  "aiCodeTool": {
-    "keywords": ["filesystem", "files", "fs", "read", "write", "directory"],
-    "types": "./types/index.d.ts",
-    "main": "./dist/index.js"
-  },
+  "aiCodeTool": [
+    "filesystem",
+    "files",
+    "fs",
+    "read",
+    "write",
+    "directory"
+  ],
   "keywords": [
     "ai-code-tool",
     "service",
