@@ -24,11 +24,11 @@ A service is a standard npm package with additional metadata in `package.json`:
 
 ### aiCodeTool Field
 
-| Property | Type | Required | Description |
-|----------|------|----------|-------------|
-| `keywords` | `string[]` | Yes | Keywords for service discovery via `find_service` |
-| `types` | `string` | Yes | Path to TypeScript definition file (.d.ts) |
-| `main` | `string` | Yes | Path to JavaScript implementation |
+| Property   | Type       | Required | Description                                       |
+| ---------- | ---------- | -------- | ------------------------------------------------- |
+| `keywords` | `string[]` | Yes      | Keywords for service discovery via `find_service` |
+| `types`    | `string`   | Yes      | Path to TypeScript definition file (.d.ts)        |
+| `main`     | `string`   | Yes      | Path to JavaScript implementation                 |
 
 ### TypeScript Definition Format
 
@@ -37,7 +37,7 @@ The `.d.ts` file defines the service interface with JSDoc documentation:
 ```typescript
 /**
  * Service description here.
- * 
+ *
  * @example
  * const result = await myService.doSomething("input");
  * console.log(result);
@@ -49,7 +49,7 @@ declare const myService: {
    * @returns Description of return value
    */
   doSomething(input: string): Promise<string>;
-  
+
   /**
    * Another method.
    */
@@ -69,10 +69,10 @@ module.exports = {
     // Implementation
     return result;
   },
-  
+
   anotherMethod() {
     // Implementation
-  }
+  },
 };
 ```
 
@@ -84,18 +84,18 @@ Searches for services by keyword and returns their TypeScript definitions.
 
 #### Parameters
 
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `keyword` | `string` | Yes | Keyword to search for |
+| Name      | Type     | Required | Description           |
+| --------- | -------- | -------- | --------------------- |
+| `keyword` | `string` | Yes      | Keyword to search for |
 
 #### Returns
 
 ```typescript
 interface FindServiceResult {
   services: Array<{
-    name: string;           // Package name
-    keywords: string[];     // All keywords
-    types: string;          // Content of .d.ts file
+    name: string; // Package name
+    keywords: string[]; // All keywords
+    types: string; // Content of .d.ts file
   }>;
 }
 ```
@@ -124,17 +124,17 @@ Executes JavaScript code in a secure sandbox with access to specified services.
 
 #### Parameters
 
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `code` | `string` | Yes | JavaScript code to execute |
-| `services` | `string[]` | Yes | List of service names to inject |
+| Name       | Type       | Required | Description                     |
+| ---------- | ---------- | -------- | ------------------------------- |
+| `code`     | `string`   | Yes      | JavaScript code to execute      |
+| `services` | `string[]` | Yes      | List of service names to inject |
 
 #### Returns
 
 ```typescript
 interface ExecResult {
-  output: string;   // Captured console.log output
-  error?: string;   // Error message if execution failed
+  output: string; // Captured console.log output
+  error?: string; // Error message if execution failed
 }
 ```
 
@@ -161,20 +161,17 @@ The runtime is configured via a configuration file:
 
 ```typescript
 // config.ts
-import { createRuntime } from '@ai-code-tool/runtime';
+import { createRuntime } from "@ai-code-tool/runtime";
 
 export default createRuntime({
   // Timeout for code execution (ms)
   timeout: 30000,
-  
+
   // Memory limit (bytes)
   memoryLimit: 128 * 1024 * 1024,
-  
+
   // Services to load (package names)
-  services: [
-    '@ai-code-tool/echo',
-    '@ai-code-tool/filesystem'
-  ]
+  services: ["@ai-code-tool/echo", "@ai-code-tool/filesystem"],
 });
 ```
 
@@ -182,10 +179,17 @@ export default createRuntime({
 
 ### Sandbox Isolation
 
-- Code runs in `isolated-vm` with no access to host Node.js APIs
-- No file system access except through explicitly provided services
-- No network access except through explicitly provided services
-- No access to environment variables except what services expose
+The current implementation uses Node.js `vm` module which provides:
+
+- Separate JavaScript context for code execution
+- Controlled access to globals (only explicitly provided)
+- Timeout protection against infinite loops
+
+Note: The `vm` module does NOT provide complete security isolation. For production deployments with untrusted code, consider:
+
+- Using `isolated-vm` with proper async handling
+- Running in separate processes/containers
+- Additional input validation and output sanitization
 
 ### Service Trust Model
 
@@ -225,7 +229,9 @@ Service methods should throw descriptive errors:
 async function getRepo(owner, name) {
   const response = await fetch(`https://api.github.com/repos/${owner}/${name}`);
   if (!response.ok) {
-    throw new Error(`GitHub API error: ${response.status} ${response.statusText}`);
+    throw new Error(
+      `GitHub API error: ${response.status} ${response.statusText}`
+    );
   }
   return response.json();
 }
@@ -238,4 +244,3 @@ This specification follows semantic versioning:
 - **Major**: Breaking changes to tool interfaces or service format
 - **Minor**: New features, backward compatible
 - **Patch**: Bug fixes, documentation updates
-

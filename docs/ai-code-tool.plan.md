@@ -1,73 +1,81 @@
-# AI Code Tool - Alternative zu MCP
+# AI Code Tool - Alternative to MCP
 
-## Architektur
+## Architecture
 
 ```
 ai-code-tool/
 ├── packages/
-│   ├── runtime/              # Basis-Package mit Sandbox & Tools
+│   ├── runtime/              # Core package with sandbox & tools
+│   ├── mcp-server/           # MCP server for Cursor/Claude integration
 │   └── services/
-│       ├── echo/             # Minimal-Service zum Testen
-│       └── filesystem/       # Beispiel: Dateisystem-Service
-├── example/                  # Beispiel-Integration
+│       ├── echo/             # Minimal test service
+│       └── filesystem/       # File system service
+├── example/                  # Example integration
 └── docs/
-    └── spec.md               # Spezifikation des Standards
+    └── spec.md               # Standard specification
 ```
 
-## 1. Spezifikation (docs/spec.md)
+## 1. Specification (docs/spec.md)
 
-Definiert:
+Defines:
 
-- Service-Package Struktur (package.json mit `aiCodeTool` Feld)
-- TypeScript Definition Format (.d.ts mit JSDoc)
-- Keywords-System für Service-Discovery
-- Tool-Definitionen (`find_service`, `exec`)
+- Service package structure (package.json with `aiCodeTool` field)
+- TypeScript definition format (.d.ts with JSDoc)
+- Keywords system for service discovery
+- Tool definitions (`find_service`, `exec`)
 
 ## 2. Runtime Package (packages/runtime)
 
 **Sandbox** (`src/sandbox.ts`):
 
-- Nutzt `isolated-vm` für sichere Code-Ausführung
-- Top-level await Support
-- Timeout & Memory-Limits
-- console.log Capturing
+- Uses Node.js `vm` module for code execution
+- Top-level await support
+- Timeout protection
+- console.log capturing
 
 **Service Loader** (`src/service-loader.ts`):
 
-- Lädt Services aus node_modules
-- Parsed package.json für Keywords und Type-Pfade
-- Baut Keyword-Index für find_service
+- Loads services from node_modules
+- Parses package.json for keywords and type paths
+- Builds keyword index for find_service
 
 **Tools** (`src/tools/`):
 
-- `find_service.ts`: Sucht Services nach Keywords, liefert .d.ts Inhalt
-- `exec.ts`: Führt Code in Sandbox aus, injiziert angeforderte Services
+- `find_service.ts`: Searches services by keywords, returns .d.ts content
+- `exec.ts`: Executes code in sandbox, injects requested services
 
-## 3. Beispiel-Services
+## 3. Example Services
 
 **Echo Service** (`packages/services/echo`):
 
-- Minimaler Service zum Testen
+- Minimal service for testing
 - Keywords: `["echo", "test", "debug"]`
-- Methoden: `echo(msg)`, `reverse(msg)`
+- Methods: `echo(msg)`, `reverse(msg)`, `repeat(msg, times)`
 
 **Filesystem Service** (`packages/services/filesystem`):
 
-- Praktischerer Service
+- Practical file system service
 - Keywords: `["filesystem", "files", "fs", "read", "write"]`
-- Methoden: `readFile(path)`, `writeFile(path, content)`, `listDir(path)`
+- Methods: `readFile(path)`, `writeFile(path, content)`, `listDir(path)`
 
-## 4. Beispiel-Integration (example/)
+## 4. MCP Server (packages/mcp-server)
 
-Zeigt wie man einen eigenen Service-Stack aufbaut:
+Provides MCP-compatible interface for:
 
-- `config.ts` mit Service-Registrierung
-- `package.json` mit Dependencies
-- Einfaches Test-Script
+- Cursor IDE
+- Claude Desktop
+- Other MCP clients
 
-## Technische Details
+## 5. Example Integration (example/)
 
-- **Sandbox**: `isolated-vm` (wie in chat.md diskutiert)
+Shows how to build a custom service stack:
+
+- `package.json` with workspace dependencies
+- Test script demonstrating all features
+
+## Technical Details
+
+- **Sandbox**: Node.js `vm` module (see sandbox-research.md)
 - **Async**: Top-level await via async wrapper
-- **Auth**: Environment-Variablen, Services lesen diese selbst
-- **Output**: console.log wird captured und zurückgegeben
+- **Auth**: Environment variables, services read these themselves
+- **Output**: console.log is captured and returned

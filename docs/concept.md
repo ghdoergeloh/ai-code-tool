@@ -1,67 +1,67 @@
 # AI Code Tool
 
-Eine effiziente Alternative zu MCP (Model Context Protocol) für die Interaktion zwischen KI-Modellen und externen Services.
+An efficient alternative to MCP (Model Context Protocol) for interaction between AI models and external services.
 
 ## Motivation
 
-MCP benötigt für komplexe Aufgaben oft viele einzelne Tool-Calls. Jeder Tool-Call kostet Token – sowohl für den Request als auch für die Response. Bei iterativen Aufgaben wie "Liste alle Repositories einer Organisation und zeige die letzten Commits" entstehen schnell dutzende Tool-Calls.
+MCP often requires many individual tool calls for complex tasks. Each tool call costs tokens – both for the request and the response. For iterative tasks like "list all repositories of an organization and show the latest commits," dozens of tool calls can quickly accumulate.
 
-**AI Code Tool** löst dieses Problem, indem die KI JavaScript-Code schreiben kann, der mehrere Operationen in einem einzigen Aufruf ausführt. Die KI kann dabei:
+**AI Code Tool** solves this problem by allowing the AI to write JavaScript code that executes multiple operations in a single call. The AI can:
 
-- Variablen verwenden, um Zwischenergebnisse zu speichern
-- Schleifen nutzen, um über Daten zu iterieren
-- Bedingungen einsetzen, um Logik abzubilden
-- Ergebnisse auf das Wesentliche reduzieren (via `console.log`)
+- Use variables to store intermediate results
+- Use loops to iterate over data
+- Use conditions to implement logic
+- Reduce results to the essentials (via `console.log`)
 
-## Konzept
+## Concept
 
-### Services statt Tools
+### Services Instead of Tools
 
-Anstatt viele einzelne Tools zu definieren, werden **Services** bereitgestellt. Ein Service entspricht konzeptionell einem MCP-Server (z.B. GitHub, GitLab, Datenbank, Browser), ist aber als normales Node.js-Modul implementiert.
+Instead of defining many individual tools, **Services** are provided. A service conceptually corresponds to an MCP server (e.g., GitHub, GitLab, Database, Browser), but is implemented as a regular Node.js module.
 
-Ein Service besteht aus:
+A service consists of:
 
-- **JavaScript-Modul**: Die eigentliche Implementierung
-- **TypeScript-Definitionen**: `.d.ts` Datei mit JSDoc-Dokumentation
-- **Keywords**: Suchbegriffe für die Service-Discovery
+- **JavaScript Module**: The actual implementation
+- **TypeScript Definitions**: `.d.ts` file with JSDoc documentation
+- **Keywords**: Search terms for service discovery
 
-### Zwei Basis-Tools
+### Two Base Tools
 
-Die KI erhält nur zwei grundlegende Tools:
+The AI receives only two basic tools:
 
 #### 1. `find_service`
 
-Sucht nach Services anhand von Keywords und liefert die TypeScript-Definitionen.
+Searches for services by keywords and returns the TypeScript definitions.
 
 ```
 find_service("github")
-→ Liefert github.d.ts mit allen verfügbaren Methoden und Dokumentation
+→ Returns github.d.ts with all available methods and documentation
 
 find_service("git")
-→ Liefert alle Services mit dem Keyword "git" (z.B. github.d.ts, gitlab.d.ts)
+→ Returns all services with the keyword "git" (e.g., github.d.ts, gitlab.d.ts)
 ```
 
-Die Tool-Beschreibung enthält eine Liste aller verfügbaren Keywords mit der Anzahl der zugehörigen Services, damit die KI gezielt suchen kann und nicht unnötig viele Services lädt.
+The tool description includes a list of all available keywords with the number of associated services, so the AI can search specifically and doesn't load unnecessary services.
 
 #### 2. `exec`
 
-Führt JavaScript-Code in einer sicheren Sandbox aus. Die KI gibt an, welche Services sie verwenden möchte, und diese werden automatisch als globale Variablen bereitgestellt.
+Executes JavaScript code in a secure sandbox. The AI specifies which services it wants to use, and these are automatically provided as global variables.
 
 ```javascript
-// Beispiel: Alle Mitglieder einer GitHub-Organisation auflisten
+// Example: List all members of a GitHub organization
 const org = await github.getOrg("acme");
 for (const member of org.members) {
   console.log(`${member.name} (${member.email})`);
 }
 ```
 
-Der Output von `console.log` wird als Ergebnis an die KI zurückgegeben.
+The output from `console.log` is returned to the AI as the result.
 
-## Architektur
+## Architecture
 
-### Service-Package Struktur
+### Service Package Structure
 
-Ein Service ist ein normales npm-Package mit zusätzlichen Metadaten:
+A service is a regular npm package with additional metadata:
 
 ```json
 {
@@ -76,57 +76,59 @@ Ein Service ist ein normales npm-Package mit zusätzlichen Metadaten:
 
 ### Service Stack
 
-Ein eigener Service Stack wird als Node-Package definiert:
+A custom service stack is defined as a Node package:
 
 ```
 my-ai-tools/
-├── package.json          # Dependencies auf Runtime + Services
-├── config.ts             # Service-Registrierung
+├── package.json          # Dependencies on Runtime + Services
+├── config.ts             # Service registration
 └── node_modules/
     ├── @ai-code-tool/runtime
     ├── @ai-code-tool/github
     └── @ai-code-tool/filesystem
 ```
 
-### Sichere Ausführungsumgebung
+### Execution Environment
 
-Code wird in einer isolierten Sandbox ausgeführt (`isolated-vm`), die:
+Code is executed in a sandbox (Node.js `vm` module) that:
 
-- Keinen Zugriff auf das Host-Dateisystem hat
-- Keinen Zugriff auf Netzwerk hat (außer über Services)
-- Timeout- und Memory-Limits hat
-- Nur explizit freigegebene Services nutzen kann
+- Uses a separate JavaScript context
+- Only provides explicitly allowed globals
+- Offers timeout protection against infinite loops
+- Can only use explicitly allowed services
 
-## Technische Entscheidungen
+Note: For production environments with untrusted code, additional security measures should be taken (e.g., separate processes/containers).
 
-| Aspekt                | Entscheidung                                         |
-| --------------------- | ---------------------------------------------------- |
-| **Async/Await**       | Top-level `await` wird unterstützt                   |
-| **State**             | Jeder `exec`-Aufruf startet mit frischem State       |
-| **Output**            | `console.log` wird captured und zurückgegeben        |
-| **Authentifizierung** | Services lesen Credentials aus Environment-Variablen |
-| **Versionierung**     | Keine spezielle Versionierung – normale npm-Semantik |
+## Technical Decisions
 
-## Beispiel-Workflow
+| Aspect             | Decision                                             |
+| ------------------ | ---------------------------------------------------- |
+| **Async/Await**    | Top-level `await` is supported                       |
+| **State**          | Each `exec` call starts with fresh state             |
+| **Output**         | `console.log` is captured and returned               |
+| **Authentication** | Services read credentials from environment variables |
+| **Versioning**     | No special versioning – standard npm semantics       |
 
-**1. KI erhält eine Aufgabe:**
+## Example Workflow
 
-> "Liste alle offenen PRs im Repository acme/webapp und zeige, welche älter als 7 Tage sind"
+**1. AI receives a task:**
 
-**2. KI sucht passenden Service:**
+> "List all open PRs in the repository acme/webapp and show which ones are older than 7 days"
+
+**2. AI searches for the appropriate service:**
 
 ```
 find_service("github")
 ```
 
-**3. KI erhält TypeScript-Definitionen:**
+**3. AI receives TypeScript definitions:**
 
 ```typescript
 declare const github: {
   /**
-   * Listet alle Pull Requests eines Repositories
-   * @param owner - Repository-Owner
-   * @param repo - Repository-Name
+   * Lists all pull requests of a repository
+   * @param owner - Repository owner
+   * @param repo - Repository name
    * @param state - Filter: 'open' | 'closed' | 'all'
    */
   listPullRequests(
@@ -138,7 +140,7 @@ declare const github: {
 };
 ```
 
-**4. KI schreibt und führt Code aus:**
+**4. AI writes and executes code:**
 
 ```javascript
 const prs = await github.listPullRequests("acme", "webapp", "open");
@@ -149,24 +151,24 @@ for (const pr of prs) {
   const days = Math.floor(age / (24 * 60 * 60 * 1000));
 
   if (age > sevenDaysAgo) {
-    console.log(`#${pr.number}: ${pr.title} (${days} Tage alt)`);
+    console.log(`#${pr.number}: ${pr.title} (${days} days old)`);
   }
 }
 ```
 
-**5. KI erhält Ergebnis:**
+**5. AI receives result:**
 
 ```
-#142: Fix login bug (12 Tage alt)
-#138: Update dependencies (9 Tage alt)
+#142: Fix login bug (12 days old)
+#138: Update dependencies (9 days old)
 ```
 
-## Vorteile gegenüber MCP
+## Advantages over MCP
 
-| MCP                                | AI Code Tool                             |
-| ---------------------------------- | ---------------------------------------- |
-| 1 Tool-Call pro Operation          | Beliebig viele Operationen pro exec      |
-| Kein State zwischen Calls          | Variablen innerhalb eines exec           |
-| Viele Tool-Definitionen im Kontext | Nur benötigte Services laden             |
-| Einfache sequentielle Logik        | Schleifen, Bedingungen, Transformationen |
-| Vollständige Daten als Response    | Gefilterte Ausgabe via console.log       |
+| MCP                              | AI Code Tool                       |
+| -------------------------------- | ---------------------------------- |
+| 1 tool call per operation        | Any number of operations per exec  |
+| No state between calls           | Variables within an exec           |
+| Many tool definitions in context | Only load required services        |
+| Simple sequential logic          | Loops, conditions, transformations |
+| Complete data as response        | Filtered output via console.log    |
