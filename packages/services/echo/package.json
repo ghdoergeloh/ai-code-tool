@@ -1,0 +1,28 @@
+{
+  "name": "@ai-code-tool/echo",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Echo service for AI Code Tool - simple test service",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch"
+  },
+  "aiCodeTool": {
+    "keywords": ["echo", "test", "debug"],
+    "types": "./types/index.d.ts",
+    "main": "./dist/index.js"
+  },
+  "keywords": [
+    "ai-code-tool",
+    "service",
+    "echo"
+  ],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.2"
+  }
+}
